@@ -3,7 +3,7 @@ import os
 import telebot
 
 from zodiac import is_valid_date, get_zodiac
-from compatibility import get_compatibility, get_description
+from compatibility import get_compatibility, get_description, get_level
 
 
 bot = telebot.TeleBot(os.environ["BOT_TOKEN"])
@@ -89,6 +89,7 @@ def second_date(
     show_result(message.chat.id, sign1, sign2)
 
 
+
 def show_result(
     chat_id: int,
     sign1: str,
@@ -96,6 +97,7 @@ def show_result(
 ) -> None:
     try:
         score = get_compatibility(sign1, sign2)
+        level = get_level(sign1, sign2)
         description = get_description(sign1, sign2)
     except (OSError, ValueError):
         bot.send_message(
@@ -106,11 +108,9 @@ def show_result(
 
     bot.send_message(
         chat_id,
-        f"Твой знак: {sign1}\n"
-        f"Знак партнёра: {sign2}\n\n"
-        f"Совместимость: {score}%\n\n"
+        f"Совместимость: {score}%\n"
+        f"Уровень совместимости: {level}\n\n"
         f"{description}\n\n"
-        "Результат носит развлекательный характер.\n"
         "Чтобы начать заново, введи /start."
     )
 
@@ -120,7 +120,7 @@ def main() -> None:
         bot.get_me()
         bot.infinity_polling()
     except Exception as error:
-        print("Ошибка подключения к Telegram:", type(error).__name__)
+        print("Ошибка:", type(error).__name__, str(error))
 
 
 if __name__ == "__main__":
